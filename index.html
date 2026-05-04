@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lista de Estudiantes</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #21262d;
+      --accent: #f78166;
+      --accent2: #79c0ff;
+      --accent3: #56d364;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --card: #1c2128;
+      --hover: #2d333b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── HOME ── */
+    #home {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 24px 80px;
+      min-height: 100vh;
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 48px;
+    }
+
+    .title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.1;
+      margin-bottom: 12px;
+    }
+
+    .title span { color: var(--accent); }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 15px;
+      margin-bottom: 56px;
+      text-align: center;
+    }
+
+    /* Grade groups */
+    .grade-group {
+      width: 100%;
+      max-width: 760px;
+      margin-bottom: 28px;
+    }
+
+    .grade-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+      padding-left: 4px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-class {
+      flex: 1;
+      min-width: 80px;
+      padding: 16px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-class::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.18s;
+    }
+
+    .g1 .btn-class::before { background: linear-gradient(135deg, #f7816622 0%, #f7816600 100%); }
+    .g2 .btn-class::before { background: linear-gradient(135deg, #79c0ff22 0%, #79c0ff00 100%); }
+    .g3 .btn-class::before { background: linear-gradient(135deg, #56d36422 0%, #56d36400 100%); }
+    .g4 .btn-class::before { background: linear-gradient(135deg, #d2a8ff22 0%, #d2a8ff00 100%); }
+    .g5 .btn-class::before { background: linear-gradient(135deg, #ffa65722 0%, #ffa65700 100%); }
+    .g6 .btn-class::before { background: linear-gradient(135deg, #ff7b7222 0%, #ff7b7200 100%); }
+
+    .btn-class:hover {
+      border-color: var(--accent);
+      background: var(--hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px #0008;
+    }
+    .btn-class:hover::before { opacity: 1; }
+
+    .g1 .btn-class:hover { border-color: var(--accent); }
+    .g2 .btn-class:hover { border-color: var(--accent2); }
+    .g3 .btn-class:hover { border-color: var(--accent3); }
+    .g4 .btn-class:hover { border-color: #d2a8ff; }
+    .g5 .btn-class:hover { border-color: #ffa657; }
+    .g6 .btn-class:hover { border-color: #ff7b72; }
+
+    .btn-class:active { transform: translateY(0); }
+
+    .dot {
+      display: inline-block;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .g1 .dot { background: var(--accent); }
+    .g2 .dot { background: var(--accent2); }
+    .g3 .dot { background: var(--accent3); }
+    .g4 .dot { background: #d2a8ff; }
+    .g5 .dot { background: #ffa657; }
+    .g6 .dot { background: #ff7b72; }
+
+    /* ── CLASS VIEW ── */
+    #class-view {
+      display: none;
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    .class-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .btn-back {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-back:hover { background: var(--hover); border-color: var(--muted); }
+
+    .class-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .class-count {
+      margin-left: auto;
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 14px;
+    }
+
+    .student-list {
+      max-width: 720px;
+      margin: 32px auto;
+      padding: 0 24px 80px;
+    }
+
+    .student-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+      cursor: default;
+    }
+    .student-item:hover {
+      background: var(--card);
+      border-color: var(--border);
+    }
+
+    .student-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 28px;
+      text-align: right;
+    }
+
+    .avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .student-name {
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.2px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 0;
+    }
+
+    /* color theming per grade */
+    .theme-1 { --c: var(--accent); }
+    .theme-2 { --c: var(--accent2); }
+    .theme-3 { --c: var(--accent3); }
+    .theme-4 { --c: #d2a8ff; }
+    .theme-5 { --c: #ffa657; }
+    .theme-6 { --c: #ff7b72; }
+
+    .class-title { color: var(--c, var(--text)); }
+    .avatar { background: color-mix(in srgb, var(--c, var(--accent)) 15%, transparent); color: var(--c, var(--accent)); }
+    .student-num { color: color-mix(in srgb, var(--c, var(--muted)) 60%, var(--muted)); }
+
+    /* fade-in animation */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .student-item {
+      animation: fadeUp 0.25s ease both;
+    }
+  </style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="home">
+  <div class="logo">⬡ Unidad Educativa</div>
+  <h1 class="title">Lista de <span>Estudiantes</span></h1>
+  <p class="subtitle">Selecciona un curso para ver la nómina completa</p>
+
+  <!-- 1ro -->
+  <div class="grade-group g1">
+    <div class="grade-label">1° Año</div>
+    <div class="btn-row">
+      <button class="btn-class" onclick="showClass('1roA')"><span class="dot"></span>1ro A</button>
+      <button class="btn-class" onclick="showClass('1roB')"><span class="dot"></span>1ro B</button>
+      <button class="btn-class" onclick="showClass('1roC')"><span class="dot"></span>1ro C</button>
+    </div>
+  </div>
+
+  <!-- 2do -->
+  <div class="grade-group g2">
+    <div class="grade-label">2° Año</div>
+    <div class="btn-row">
+      <button class="btn-class" onclick="showClass('2doA')"><span class="dot"></span>2do A</button>
+      <button class="btn-class" onclick="showClass('2doB')"><span class="dot"></span>2do B</button>
+      <button class="btn-class" onclick="showClass('2doC')"><span class="dot"></span>2do C</button>
+    </div>
+  </div>
+
+  <!-- 3ro -->
+  <div class="grade-group g3">
+    <div class="grade-label">3° Año</div>
+    <div class="btn-row">
+      <button class="btn-class" onclick="showClass('3roA')"><span class="dot"></span>3ro A</button>
+      <button class="btn-class" onclick="showClass('3roB')"><span class="dot"></span>3ro B</button>
+    </div>
+  </div>
+
+  <!-- 4to -->
+  <div class="grade-group g4">
+    <div class="grade-label">4° Año</div>
+    <div class="btn-row">
+      <button class="btn-class" onclick="showClass('4toA')"><span class="dot"></span>4to A</button>
+      <button class="btn-class" onclick="showClass('4toB')"><span class="dot"></span>4to B</button>
+    </div>
+  </div>
+
+  <!-- 5to -->
+  <div class="grade-group g5">
+    <div class="grade-label">5° Año</div>
+    <div class="btn-row">
+      <button class="btn-class" onclick="showClass('5toA')"><span class="dot"></span>5to A</button>
+      <button class="btn-class" onclick="showClass('5toB')"><span class="dot"></span>5to B</button>
+    </div>
+  </div>
+
+  <!-- 6to -->
+  <div class="grade-group g6">
+    <div class="grade-label">6° Año</div>
+    <div class="btn-row">
+      <button class="btn-class" onclick="showClass('6toA')"><span class="dot"></span>6to A</button>
+      <button class="btn-class" onclick="showClass('6toB')"><span class="dot"></span>6to B</button>
+    </div>
+  </div>
+</div>
+
+<!-- CLASS VIEW -->
+<div id="class-view">
+  <div class="class-header">
+    <button class="btn-back" onclick="goHome()">← Volver</button>
+    <div class="class-title" id="cv-title"></div>
+    <div class="class-count" id="cv-count"></div>
+  </div>
+  <div class="student-list" id="cv-list"></div>
+</div>
+
+<script>
+const DATA = {
+  '1roA': {
+    label: '1ro A', theme: 'theme-1',
+    students: [
+      'CACERES ARANCIBIA GAEL DULFREDO','CERON SANDOVAL JUAN DAVID','CUBA VARGAS ANA BELEN',
+      'FLORES BURGOS ALEX','FLORES NUÑEZ HEYDI ANABEL','LEON EGUEZ CAMILO',
+      'MARIN ESPINOZA KEIDY BELEN','MONTAÑO VELASQUEZ ALEX MATEO','OCHOA PAREDES WILLIAM',
+      'PADILLA CHURATA MARY PAZ','PADILLA CHURATA MARY LUZ','PAREDES VELA YAMIL',
+      'PAREDES YUCRA JHASMIN','REYNAGA ALVAREZ NATALIA NICOL','RODRIGUEZ SANCHEZ YOSELIN',
+      'ROJAS ALARCON LUCY MAR','SANDOVAL LEON WILLIAM','SEGARRA CACERES NEYDA LIZET',
+      'SEGOVIA VELA JOSE BRAYAN','SOLIZ GUIZADA ANTONY FABRICIO'
+    ]
+  },
+  '1roB': {
+    label: '1ro B', theme: 'theme-1',
+    students: [
+      'AGUILAR LLAVE JUANA','ANDALUZ ARANCIBIA SOLANGE LAISA','CACERES MARIN DANIA',
+      'CACERES SEGARRA DEYSI ANAHI','CHOQUE CHILE DANIEL','FLORES GARCIA LEONEL',
+      'MARTINEZ RIVERA ROSSETE ANNE','MELENDRES PARAVICINI SAIR ARON','MELENDRES QUISPE JHON BRAYAN',
+      'MORALES VALLEJOS MARIANA DANITZA','PARACTA MAMANI DANA DALIS','RIVERA LOPEZ LIDIA MISHEL',
+      'SAAVEDRA PAREDES ANABEL','SEGARRA FLORES JHAMIL','SERRUDO DELGADILLO ADRIAN HENRRY',
+      'TELLES ARENAS MARCO JHOSEP','VARGAS AGUILAR ALEX MATIAS','VIRGO MASABI ABRIL',
+      'YAMPARA VARGAS YHOSELIN','ZELAYA MELENDRES FAVIANA'
+    ]
+  },
+  '1roC': {
+    label: '1ro C', theme: 'theme-1',
+    students: [
+      'OCHOA VANIA','ALVIS ESPINOZA JOSE FAUSTINO','ARANCIBIA CABEZAS ROSMERI',
+      'ARRATIA ALARCON JUAN DAVID','BARRIGA FLORES SILVIA','LLAVETA PAREDES JUAN CARLOS',
+      'LLAVETA PAREDES ARMINDA','MERCADO FLORES MARIO','MERCADO VARGAS DIEGO',
+      'QUISPE ESTRADA JIMENA','RIVERA VELA LUCIANA MONSERRAT','RODRIGUEZ ARAMAYO MATIAS ADRIANO',
+      'ROJAS IBARRA ELIEZER','RONZA ALVAREZ LOURDES','SEGARRA SERRANO SERGIO LUIS',
+      'VARGAS PAREDES CARMEN LIZ','VELA VARGAS ALEXSANDER','YUCRA URQUIZU EFRAIN'
+    ]
+  },
+  '2doA': {
+    label: '2do A', theme: 'theme-2',
+    students: [
+      'MOSCOSO ANDY EYNER','BARRIGA ESTRADA VICTOR','CABRERA FLORES JUAN CARLOS',
+      'CHAVEZ FLORES LUIS MIGUEL','ESTRADA GARCIA JUAN DAVID','GALARZA MENDEZ LEYDY',
+      'GUERRERO VARGAS SOLEDAD SOFIA','GUERRERO VARGAS OSCAR VLADIMIR','LEON VELASQUEZ JHAMILEY ADRIANA',
+      'MARTINEZ RIVERA BABBETE JARETH','MELENDRES MERCADO SANDRA','ORTIZ PACO NOELIA',
+      'PAREDES ALDANA DIEGO','RIVERA OCHOA DALIA','SARDAN SANDOVAL DANNA CELESTE',
+      'VELASQUEZ MEDINA SELENA','VELASQUEZ MEDINA WILSON NOLBERTO','VILLA BARJA EDSON DANIEL',
+      'YALE CAYO ROMINA SCARLETH'
+    ]
+  },
+  '2doB': {
+    label: '2do B', theme: 'theme-2',
+    students: [
+      'ESPINOZA ANA YELI','ARAMAYO ARANCIBIA MARY LUCY','CACERES QUISPE SAIDA',
+      'CACERES URQUIZU JHON BEYCA','CERON GODOY JOSE','ESPINOZA CACERES JHOEL CARLOS',
+      'ESPINOZA URQUIZU ARELIS JAZMIN','FERNANDEZ HERRERA YOSELIN','MAMANI PACO ALEX',
+      'PAREDES CESPEDES JOSE SANTOS','PECHO SANTOS DAMARIS EUGENIA','RENGIPO SERRUDO JHOEL SEGUNDINO',
+      'RODAS CACERES JHONNY JOSUE','RONZA AZURDUY LUIS DAVID','ROSSO SALAZAR KEYDENT SAORI',
+      'SANDOVAL AGUILAR DANIEL','TELLEZ QUISPE NANCY ANJHELINE','VARGAS SANDOVAL THIAGO ALEXIS',
+      'ZARATE SEGARRA ERLINDA'
+    ]
+  },
+  '2doC': {
+    label: '2do C', theme: 'theme-2',
+    students: [
+      'VARGAS ROBERTO','ARISPE CARBALLO JUAN PABLO','BARRIGA MERCADO DELIA',
+      'CARRASCO ZARATE MAYNER','CASTRO SANDOVAL ROLANDO','ESTRADA GARCIA LUIS MARIO',
+      'GARCIA LOAYZA RUBEN','GONZALES CABRERA NELIDA','PINTO LOAYZA ARMANDO',
+      'PINTO LOAYZA ARIEL','QUISPE FLORES ANGHELI JULIT','QUISPE MASABI LUIS MARIO',
+      'RONZA AZURDUY NELSY','STROEBEL CACERES GONZALO JHUNIOR','TANGO PARACTA ERLINDA',
+      'TARDIO VELA WILBER','VARGAS ZARATE NEYDA','YAMPA CARRASCO ELIZABETH',
+      'ZARATE PACO ERIKA'
+    ]
+  },
+  '3roA': {
+    label: '3ro A', theme: 'theme-3',
+    students: [
+      'AGUILAR LLAVE MARIA DEL CARMEN','BARRIGA FLORES SONIA BELISA','CAVERO MOSCOSO ERVIN FABRICIO',
+      'CHOQUE CESPEDES DARLEN ANAHI','CLEMENTE DIAZ AYLEN ANIA','FLORES GARCIA LUIS FERNANDO',
+      'FLORES VILLCA MARISOL','GALARZA ESTRADA SANDRA','GALARZA MAMANI JHOSELIN',
+      'GARCIA PAREDES ELIZABETH','GUTIERREZ FLORES MATEO BENJAMIN','GUTIERREZ TINUCO DEYVID ARTURO',
+      'GUZMAN TELLEZ MARCO ANTONIO','JIMENEZ ARAMAYO HERNAN','LEON EGUEZ GILBERTO',
+      'LOPEZ NAVARRO MARIA MAGDALENA','MELENDRES MERCADO ANA','NAVA ROCHA MARCO ANTONIO',
+      'OCHOA MIRANDA SONIA','PADILLA LOPEZ ALEJANDRO','PAIVA RISUEÑO NEYMAR',
+      'PARACTA ESQUIVEL YHAMIL','QUISPE MALDONADO MARIBEL','RODAS SALAZAR EDWARD',
+      'ROQUE SANCHEZ NELIDA','TARDIO VELA SILVIA','TORRES CAYO MILDRED',
+      'VELA COANQUI IVAN','VELA CONDORI HERNAN','VELA FERNANDEZ CLIVER',
+      'YAMPARA PACO MAHILY','YUCRA MIRANDA MICHELLE','ZARATE RONSA JHAMIL',
+      'ZEGARRA FERRUFINO KAREN JHAZMIN'
+    ]
+  },
+  '3roB': {
+    label: '3ro B', theme: 'theme-3',
+    students: [
+      'ALVARADO ALAN RENE','RONZA FERNANDA MAYTE','SALAZAR IVER ADAEL',
+      'VELA ALCIDES','ALCIBIA HIGUERAS ALEX','ARANCIBIA ARAMAYO JOSE',
+      'BORDA VARGAS ELISABETH','CARDENAS SANDOVAL MAYBER REINALDO','CASTILLO CONTRERAS KEVIN EDWIN',
+      'CAYO VEDIA LIDIA','FERNANDEZ HERRERA YESSICA','FLORES BURGOS VIVIAN YESSIKA',
+      'FLORES SANDOVAL ELIZABETH','GARCIA FLORES JUAN JOSE','LOPEZ GONZALES DAIRA CELESTE',
+      'MENDOZA SANCHEZ ALEJANDRO JULIAN','MERCADO ZORRILLA VICTORIA','MOSCOSO TERAN DANIEL',
+      'PICON VARGAS LISBET','QUISPE TARDIO ANGEL DANIEL','QUITO ZARATE MARY LUZ',
+      'RIVERA ALMENDRAS ARIEL','RIVERA CACERES ANA ROSA','RIVERA HUAMANI LIZET',
+      'RODRIGUEZ CHURATA NILO SANTOS','ROJAS ALARCON MARIELA','RUIZ MOSCOSO ANGELES SUMAYA',
+      'SACACA VELASQUEZ PAOLA FERNANDA','SALVA MALDONADO HERNAN','SERRANO GARCIA YESSICA',
+      'SOLIZ GUIZADA MARCO ANTONIO','URQUIZU RODRIGUEZ JAEL YASMIN','ZEGARRA VALDA ERLINDA'
+    ]
+  },
+  '4toA': {
+    label: '4to A', theme: 'theme-4',
+    students: [
+      'ALMENDRAS ROCHA JESICA','ARAMAYO PACO ROSALIA','ARAMAYO VARGAS JHONALD EDILSON',
+      'CABRERA VARGAS YHOEL','CARO CABRERA MARIO','CERON ARAMAYO LEODAN',
+      'CERON OCHOA MARIA ISABEL','GARCIA LOAYZA ORLANDO','LEON FERRUFINO HELEN VANET',
+      'LEON VELASQUEZ JOSE MANUEL','MARTINEZ RIVERA ARTHUR DAVID','NAVARRO PANIAGUA JOSE LEANDRO',
+      'NUÑEZ ARANCIBIA JHOSELIN','ORTEGA BARRIGA JIMENA','ORTEGA GALARZA JOSE XAVIER',
+      'ROJAS FLORES EVELIN','SAAVEDRA ARANCIBIA ELMER','SANDOVAL AGUILAR NELY',
+      'STROEBEL CACERES SUSAN NICOL','TURRIZAGA CONDORI MARIANA','VARGAS MERCADO IVER'
+    ]
+  },
+  '4toB': {
+    label: '4to B', theme: 'theme-4',
+    students: [
+      'ARANCIBIA PAREDES JHOEL','BARRIGA ESTRADA ERLINDA','CASTRO SANDOVAL EDWIN',
+      'CEREZO LLANOS MARIANA','CERON PAREDES JUAN DAVID','CHAVEZ FLORES ALFREDO',
+      'ESPADA HERRERA ANA PAOLA','ESTRADA PAREDES DAVID','LOPEZ ARANCIBIA LUCIANA',
+      'MERCADO SANDOVAL DANIA','OCHOA PAREDES SANDRA','PADILLA RENGIPO DANIELA JHOSSETH',
+      'SEGARRA TERAN JARIS TIFANY','VELA COANQUI ELIZABETH','ZARATE SEGARRA JHAMIL',
+      'ZORRILLA SAAVEDRA ZACARIAS'
+    ]
+  },
+  '5toA': {
+    label: '5to A', theme: 'theme-5',
+    students: [
+      'BAYA JOSE ALVARO','BARRIGA MERCADO SEBERINO','CALDERON GALARZA ALEXANDER',
+      'CASERES VARGAS NEISI','DURAN ALARCON ADRIANA','FLORES SANDOVAL JUAN BENITO',
+      'GARCIA CRUZ CRISTIAN','GUTIERREZ FLORES YILIAN SARA','GUTIERREZ TINUCO MAURICIO JHOEL',
+      'MENDOZA VILLARROEL ANGELA BELEN','NINA SANDOVAL ADRIEL FACUNDO','NUÑEZ AVALOS ERLINDA',
+      'OCHOA BARRIGA GETRUDES','OROSCO CALDERON JOSE ANDRES','OROSCO SARDAN HELEN ARIANA',
+      'PADILLA RENGIPO SONIA','PARACTA MAMANI JHON ALEX','QUISPE FLORES YOSELIN',
+      'ROCHA FLORES NAYDA LISET','ROSADO MEDINA DAYRA CAROLINA','SAAVEDRA ARANCIBIA JAIME',
+      'SARDAN PARACTA JOSUE ADAIR','SEGARRA FLORES ALVARO','SEGARRA ROMERO JOSE MARIA',
+      'TINUCO ARICOMA DANER','VARGAS PAREDES RUBEN'
+    ]
+  },
+  '5toB': {
+    label: '5to B', theme: 'theme-5',
+    students: [
+      'NUÑEZ OLGA','AVENDAÑO RIVERA MILTON ABDON','CACERES ARANCIBIA LEONEL',
+      'CACERES FLORES LISBETH ROCIO','CERON ARAMAYO JOSE LUIS','CHOQUE CHILE YHOMAYRA',
+      'CONDORI MEZA CAMILA BRICEL','ESPINOZA TINUCO NELLY MAITE','FLORES PORCEL RUTH MARIANA',
+      'FLORES SANDOVAL DELINA','GARCIA MENDIETA NELY','HEREDIA PADILLA ELIZABETH',
+      'MARTINEZ MERIDA RODRIGO','MENDIETA APARICIO MIRTHA MAITE','MONTAÑO VELASQUEZ NELSON GAEL',
+      'MONTAÑO VELASQUEZ NELSON NOEL','PAREDES OROZCO DAMARIS','PAREDES TARDIO JHEISON DAVID',
+      'RENGIPO SERRUDO ANELY','RENTERIA ARANCIBIA BENITO','RIVERA HUAMANI DELIA',
+      'RODRIGUEZ ARAMAYO MABY LUCIANA','RODRIGUEZ CHURATA MARIBEL','SOLIZ GUIZADA JULIO CESAR',
+      'YALE CAYO ESTEFANY HELEN'
+    ]
+  },
+  '6toA': {
+    label: '6to A', theme: 'theme-6',
+    students: [
+      'ARAMAYO PACO MARIBEL','AVALOS RODAS KEVIN','CARBALLO CONDORI PEDRO',
+      'CHAVEZ FLORES SEBASTIAN','ESTRADA GONZALES LEONIDAS','JIMENEZ ARAMAYO CLAUDIO',
+      'MAMANI GOMEZ BRISA JULIETA','MARIN ESPINOZA LIZ ALINA','MARIN ZEGARRA NICOL',
+      'MARTINEZ FLORES ALEX SANDRO','MERCADO VARGAS LUIS MARIO','OCHOA PAREDES MARITZA',
+      'PADILLA OVANDO GELVIN','PAREDES MARIN LIZETH','RENGIPO SIFUENTES JUAN CARLOS',
+      'SALAZAR DURAN JHOJANN ANICETO','VARGAS AGUILAR LUIS ARMANDO','VELA CONDORI ALEX ROLY'
+    ]
+  },
+  '6toB': {
+    label: '6to B', theme: 'theme-6',
+    students: [
+      'FLORES GONZALES JHONNY','GONZALES ESTRADA MARIO','LAIRANA GONZALES LUCIA MARCIA',
+      'PADILLA CHURATA SERGIO','PINTO AVENDAÑO FABIANA','QUISPE CACERES ARIEL',
+      'RAMIREZ GODOY ROBERTO','RODAS CACERES NOELIA ELIZABETH','SAAVEDRA GARCIA SANTIAGO',
+      'SALAZAR QUISPE SAMUEL','SEGARRA ALVAREZ LAURA DENISSE','TERAN ALVAREZ FABIANA',
+      'VELA ZORRILLA LEYDI','VELA ZORRILLA DORIS','VILLARPANDO MELENDRES ANJHELINA EMILY',
+      'ZARATE RIVERA DELIA'
+    ]
+  }
+};
+
+function getInitials(name) {
+  const parts = name.trim().split(' ');
+  return parts.length >= 2
+    ? (parts[0][0] + parts[1][0]).toUpperCas
